@@ -1,5 +1,10 @@
 import { prisma } from "../../lib/prisma";
-import type { CreateBusinessInput } from "./schema";
+import { AppError } from "../../plugins/app-error";
+import type {
+  CreateBusinessInput,
+  UpdateBusinessDetailsInput,
+  UpdateBusinessInput,
+} from "./schema";
 
 export const businessRepository = {
   findBusinessByHandle: (handle: string) => {
@@ -28,13 +33,6 @@ export const businessRepository = {
     });
   },
 
-  findBusinessById: (id: string) => {
-    return prisma.business.findUnique({
-      where: { id },
-      include: { businessDetails: true },
-    });
-  },
-
   findBusinessByUserId: (userId: string) => {
     return prisma.business.findUnique({
       where: { userId },
@@ -55,6 +53,43 @@ export const businessRepository = {
       },
       include: {
         businessDetails: true,
+      },
+    });
+  },
+
+  updateBusiness: (userId: string, data: UpdateBusinessInput) => {
+    return prisma.business.update({
+      where: {
+        userId,
+      },
+      data,
+    });
+  },
+
+  updateBusinessDetails: async (
+    userId: string,
+    data: UpdateBusinessDetailsInput,
+  ) => {
+    const details = await prisma.businessDetails.findFirst({
+      where: {
+        business: { userId },
+      },
+    });
+
+    if (!details) {
+      throw AppError.notFound("Business details not found");
+    }
+
+    return prisma.businessDetails.update({
+      where: { businessId: details.businessId },
+      data,
+    });
+  },
+
+  deleteBusiness: (userId: string) => {
+    return prisma.business.delete({
+      where: {
+        userId,
       },
     });
   },
