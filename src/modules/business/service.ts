@@ -1,6 +1,10 @@
 import { AppError } from "../../plugins/app-error";
 import { businessRepository } from "./repository";
-import type { CreateBusinessInput } from "./schema";
+import type {
+  CreateBusinessInput,
+  UpdateBusinessDetailsInput,
+  UpdateBusinessInput,
+} from "./schema";
 
 export const businessService = {
   getBusinessByUserId: async (userId: string) => {
@@ -40,5 +44,42 @@ export const businessService = {
     }
 
     return businessRepository.createBusiness(userId, data);
+  },
+
+  updateBusiness: async (userId: string, data: UpdateBusinessInput) => {
+    const business = await businessRepository.findBusinessByUserId(userId);
+
+    if (!business) {
+      throw AppError.notFound("Business not found.");
+    }
+
+    return businessRepository.updateBusiness(userId, data);
+  },
+
+  updateBusinessDetails: async (
+    userId: string,
+    data: UpdateBusinessDetailsInput,
+  ) => {
+    const business = await businessRepository.findBusinessByUserId(userId);
+
+    if (!business) {
+      throw AppError.notFound("Business not found.");
+    }
+
+    return businessRepository.updateBusinessDetails(userId, data);
+  },
+
+  deleteBusiness: async (userId: string) => {
+    const business = await businessRepository.findBusinessByUserId(userId);
+
+    if (!business) {
+      throw AppError.notFound("Business not found.");
+    }
+
+    await businessRepository.deleteBusiness(userId);
+
+    return {
+      message: "Business deleted successfully.",
+    };
   },
 };
