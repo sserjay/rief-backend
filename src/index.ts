@@ -2,6 +2,7 @@ import cors from "@elysia/cors";
 import { Elysia } from "elysia";
 import { authGuard } from "./plugins/auth-guard";
 import { openApiPlugin } from "./plugins/openapi";
+import { businessModule } from "./modules/business";
 
 const PORT = Number(process.env.PORT) ?? 4000;
 
@@ -15,6 +16,7 @@ const app = new Elysia()
   .use(cors(corsConfig))
   .use(authGuard)
   .use(openApiPlugin)
+  .use(businessModule)
   .listen(PORT);
 
 console.log(`Elysia is running at ${app.server?.hostname}:${app.server?.port}`);
